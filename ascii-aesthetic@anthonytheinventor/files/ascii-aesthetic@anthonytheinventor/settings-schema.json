@@ -1,0 +1,180 @@
+{
+    "head-scene": {
+        "type": "header",
+        "description": "Scene"
+    },
+    "scene": {
+        "type": "combobox",
+        "description": "Scene",
+        "default": "tokyo",
+        "options": {
+            "Tokyo Street": "tokyo",
+            "Detroit Street": "detroit",
+            "Tunnel of Trees": "tunnel-of-trees",
+            "Scenic Drive": "scenic-drive",
+            "Snowy Suburb": "snowy-suburb",
+            "1980s Mall": "mall-1980s",
+            "Magic Waterfall": "magic-waterfall",
+            "Northern Lights": "northern-lights",
+            "Back Seat": "back-seat",
+            "Dune Sunset": "dune-sunset",
+            "Solar System": "solar-system",
+            "Enchanted Forest": "enchanted-forest",
+            "Random Each Time": "random"
+        },
+        "tooltip": "Takes effect the next time the screensaver starts"
+    },
+    "speed": {
+        "type": "spinbutton",
+        "description": "Movement speed",
+        "default": 100,
+        "min": 25,
+        "max": 200,
+        "step": 5,
+        "units": "%",
+        "tooltip": "How fast you walk and everything moves"
+    },
+    "head-playlist": {
+        "type": "header",
+        "description": "Playlist for Random Each Time",
+        "dependency": "scene=random"
+    },
+    "play-tokyo": {
+        "type": "switch",
+        "description": "Tokyo Street",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-detroit": {
+        "type": "switch",
+        "description": "Detroit Street",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-tunnel-of-trees": {
+        "type": "switch",
+        "description": "Tunnel of Trees",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-scenic-drive": {
+        "type": "switch",
+        "description": "Scenic Drive",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-snowy-suburb": {
+        "type": "switch",
+        "description": "Snowy Suburb",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-mall-1980s": {
+        "type": "switch",
+        "description": "1980s Mall",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-magic-waterfall": {
+        "type": "switch",
+        "description": "Magic Waterfall",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-northern-lights": {
+        "type": "switch",
+        "description": "Northern Lights",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-back-seat": {
+        "type": "switch",
+        "description": "Back Seat",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-dune-sunset": {
+        "type": "switch",
+        "description": "Dune Sunset",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-solar-system": {
+        "type": "switch",
+        "description": "Solar System",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "play-enchanted-forest": {
+        "type": "switch",
+        "description": "Enchanted Forest",
+        "default": true,
+        "tooltip": "Turn off to leave this scene out. With every scene off, all of them play"
+    },
+    "head-look": {
+        "type": "header",
+        "description": "Look"
+    },
+    "brightness": {
+        "type": "spinbutton",
+        "description": "Brightness",
+        "default": 100,
+        "min": 30,
+        "max": 100,
+        "step": 5,
+        "units": "%",
+        "tooltip": ""
+    },
+    "petals": {
+        "type": "switch",
+        "description": "Drifting cherry blossom, snow, leaves or seeds",
+        "default": true
+    },
+    "glitch": {
+        "type": "switch",
+        "description": "Tape glitch",
+        "default": false,
+        "tooltip": "A band of the picture slips sideways for a moment every few seconds"
+    },
+    "head-fps": {
+        "type": "header",
+        "description": "Frame rate"
+    },
+    "fps-plugged": {
+        "type": "spinbutton",
+        "description": "Plugged in",
+        "default": 60,
+        "min": 10,
+        "max": 60,
+        "step": 1,
+        "units": "fps",
+        "tooltip": "Lower is cooler and quieter. 60, 30, 20 and 15 are the smoothest on a 60 Hz screen"
+    },
+    "fps-battery": {
+        "type": "spinbutton",
+        "description": "On battery",
+        "default": 24,
+        "min": 5,
+        "max": 60,
+        "step": 1,
+        "units": "fps",
+        "tooltip": "Lower saves battery"
+    },
+    "head-try": {
+        "type": "header",
+        "description": "Try it"
+    },
+    "show-now": {
+        "type": "button",
+        "description": "Lock the screen and show it now",
+        "callback": "showNow"
+    },
+    "head-about": {
+        "type": "header",
+        "description": "About"
+    },
+    "credit": {
+        "type": "label",
+        "description": "ASCII Aesthetic was created by anthonytheinventor"
+    }
+}

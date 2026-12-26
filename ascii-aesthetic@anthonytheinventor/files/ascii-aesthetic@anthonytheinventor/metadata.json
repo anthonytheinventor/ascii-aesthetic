@@ -1,0 +1,8 @@
+{
+    "uuid": "ascii-aesthetic@anthonytheinventor",
+    "name": "ASCII Aesthetic",
+    "author": "anthonytheinventor",
+    "description": "Slow drives and walks through ASCII-art places behind your lock screen",
+    "version": "1.0.0",
+    "cinnamon-version": ["6.8"]
+}
