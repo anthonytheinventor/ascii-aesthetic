@@ -100,28 +100,23 @@ You install ASCII Aesthetic by hand. Cinnamon Spices, the store inside System Se
 
 You need Cinnamon 6.8 or newer. Run `cinnamon --version` to check yours.
 
-1. [Download the ZIP file](https://github.com/anthonytheinventor/ascii-aesthetic/archive/refs/heads/main.zip) (about 43 MB) and extract it.
-2. Open the `ascii-aesthetic-main` folder, right-click an empty spot and choose **Open in Terminal**.
-3. Paste these two lines to copy the extension into place:
+1. [Download ascii-aesthetic.zip](https://github.com/anthonytheinventor/ascii-aesthetic/releases/latest/download/ascii-aesthetic.zip) and extract it.
+2. Open the `ascii-aesthetic` folder, right-click an empty spot and choose **Open in Terminal**.
+3. Run the install script. It copies the extension into your home folder and turns it on.
 
    ```sh
-   mkdir -p ~/.local/share/cinnamon/extensions
-   cp -r ascii-aesthetic@anthonytheinventor/files/ascii-aesthetic@anthonytheinventor ~/.local/share/cinnamon/extensions/
+   bash install.sh
    ```
 
-4. Open **System Settings > Extensions**, select **ASCII Aesthetic** and click the **+** button at the bottom.
-5. Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> to lock the screen and see it.
+4. Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> to lock the screen and see it.
 
 The scene takes the place of the wallpaper behind Cinnamon's own clock and password box. Your password works as before.
 
-You can delete the download once the extension runs.
+You can delete the download afterward.
 
 ### Update
 
-Hand-installed extensions get no automatic updates. To get the latest version:
-
-1. In **System Settings > Extensions**, select **ASCII Aesthetic** and click the **−** button.
-2. Repeat the install steps with a fresh download.
+Hand-installed extensions get no automatic updates. The [releases page](https://github.com/anthonytheinventor/ascii-aesthetic/releases) lists new versions. To update, repeat the install steps with the new download. The script keeps your settings.
 
 ### Uninstall
 
