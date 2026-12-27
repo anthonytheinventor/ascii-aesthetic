@@ -150,7 +150,7 @@ Windows shows its own sign-in screen after the screensaver. To lock the computer
 
 ### Options
 
-In the Screen Saver Settings window, click **Settings**. You can also double-click `ASCII Aesthetic.scr`. The options are the same as in the [Settings](#settings) table below, and the frame rate goes up to 240 for fast screens. The screensaver shows on every monitor.
+In the Screen Saver Settings window, click **Settings**. You can also double-click `ASCII Aesthetic.scr`. The options are the same as in the [Settings](#settings) table below, and the frame rate goes up to 240 for fast screens. One more option, on at the start, matches the frame rate to the screen's refresh rate (vsync) while the computer is plugged in. The screensaver shows on every monitor.
 
 ### Update and uninstall
 

@@ -99,7 +99,8 @@ struct Options {
     int brightness = 100;                 // percent
     int petals = 1;
     int glitch = 0;
-    int fpsPlugged = 60;
+    int vsync = 1;                        // plugged in: one frame for every refresh of the screen
+    int fpsPlugged = 60;                  // used when vsync is off
     int fpsBattery = 24;
     std::vector<int> play;                // for each scene: may the random choice use it?
 };
@@ -128,6 +129,7 @@ static Options loadOptions() {
     o.brightness = readNumber(L"brightness", 100, 30, 100);
     o.petals = readNumber(L"petals", 1, 0, 1);
     o.glitch = readNumber(L"glitch", 0, 0, 1);
+    o.vsync = readNumber(L"vsync", 1, 0, 1);
     o.fpsPlugged = readNumber(L"fps-plugged", 60, 10, FPS_MAX);
     o.fpsBattery = readNumber(L"fps-battery", 24, 5, FPS_MAX);
     for (int i = 0; i < SCENE_COUNT; i++)
@@ -142,6 +144,7 @@ static void saveOptions(const Options &o) {
     writeNumber(L"brightness", o.brightness);
     writeNumber(L"petals", o.petals);
     writeNumber(L"glitch", o.glitch);
+    writeNumber(L"vsync", o.vsync);
     writeNumber(L"fps-plugged", o.fpsPlugged);
     writeNumber(L"fps-battery", o.fpsBattery);
     for (int i = 0; i < SCENE_COUNT; i++)
@@ -595,8 +598,7 @@ static bool onBattery() {
     return GetSystemPowerStatus(&status) && status.ACLineStatus == 0;
 }
 
-static DWORD WINAPI drawingThread(void *) {
-    CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+static DWORD drawAll(HGLRC &context) {
     for (Screen &screen : screens) {
         screen.dc = GetDC(screen.window);
         if (!screen.dc || !setPixelFormat(screen.dc)) {
@@ -604,7 +606,7 @@ static DWORD WINAPI drawingThread(void *) {
             return 1;
         }
     }
-    HGLRC context = startGL(screens[0].dc);
+    context = startGL(screens[0].dc);
     if (!context)
         return 1;
 
@@ -629,24 +631,37 @@ static DWORD WINAPI drawingThread(void *) {
              screen.target.cols, screen.target.rows);
     }
 
+    // how often the first monitor refreshes
+    int refresh = 60;
+    MONITORINFOEXW monitor = {};
+    monitor.cbSize = sizeof(monitor);
+    DEVMODEW mode = {};
+    mode.dmSize = sizeof(mode);
+    if (GetMonitorInfoW(MonitorFromWindow(screens[0].window, MONITOR_DEFAULTTOPRIMARY), &monitor)
+        && EnumDisplaySettingsW(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode) && mode.dmDisplayFrequency > 1)
+        refresh = (int)mode.dmDisplayFrequency;
+
     float time = (float)(rand() % 30000) / 10.0f;   // each run starts somewhere else
     float dim = 0;                                  // fades in
     double last = now(), next = last, checked = 0, modeStart = last;
     int fps = 0, frames = 0;
     bool battery = false;
+    bool locked = false;   // no timer of our own: every swap waits for the screen's next refresh
     while (!quitting) {
         double t = now();
         // Slow down on battery. Looked at every two seconds.
         if (t - checked >= 2 || fps == 0) {
             checked = t;
             bool nowBattery = onBattery();
-            int wanted = previewBox ? 30 : nowBattery ? options.fpsBattery : options.fpsPlugged;
-            if (wanted != fps || nowBattery != battery) {
+            bool nowLocked = vsync && options.vsync && !nowBattery && !previewBox;
+            int wanted = previewBox ? 30 : nowBattery ? options.fpsBattery : options.vsync ? refresh : options.fpsPlugged;
+            if (wanted != fps || nowBattery != battery || nowLocked != locked) {
                 if (fps && t - modeStart > 1)
-                    logf("%.1f fps over %.0f s (%s, set to %d, scene %ls)", frames / (t - modeStart), t - modeStart,
-                         battery ? "battery" : "plugged in", fps, SCENES[scene.index].name);
+                    logf("%.1f fps over %.0f s (%s, %s %d, scene %ls)", frames / (t - modeStart), t - modeStart,
+                         battery ? "battery" : "plugged in", locked ? "vsync at" : "set to", fps, SCENES[scene.index].name);
                 fps = wanted;
                 battery = nowBattery;
+                locked = nowLocked;
                 frames = 0;
                 modeStart = t;
                 next = t;
@@ -654,9 +669,11 @@ static DWORD WINAPI drawingThread(void *) {
         }
         // Aim at fixed points in time, so that the time spent drawing doesn't slow the rate down.
         // With the swap tied to the screen's refresh, stop a little early and let the swap do the waiting.
-        sleepFor(next - t - (vsync ? (0.5 / fps < 0.004 ? 0.5 / fps : 0.004) : 0.0));
-        t = now();
-        next = next + 1.0 / fps > t ? next + 1.0 / fps : t;
+        if (!locked) {
+            sleepFor(next - t - (vsync ? (0.5 / fps < 0.004 ? 0.5 / fps : 0.004) : 0.0));
+            t = now();
+            next = next + 1.0 / fps > t ? next + 1.0 / fps : t;
+        }
 
         double seconds = t - last;
         last = t;
@@ -674,10 +691,25 @@ static DWORD WINAPI drawingThread(void *) {
     }
     double t = now();
     if (t - modeStart > 1)
-        logf("%.1f fps over %.0f s (%s, set to %d, scene %ls)", frames / (t - modeStart), t - modeStart,
-             battery ? "battery" : "plugged in", fps, SCENES[scene.index].name);
-    wglMakeCurrent(nullptr, nullptr);
+        logf("%.1f fps over %.0f s (%s, %s %d, scene %ls)", frames / (t - modeStart), t - modeStart,
+             battery ? "battery" : "plugged in", locked ? "vsync at" : "set to", fps, SCENES[scene.index].name);
     return 0;
+}
+
+// Whatever way the drawing ends, hand the windows back to Windows in order: a full-screen OpenGL window
+// that vanishes while its context is still in use can leave the graphics driver in the wrong picture mode.
+static DWORD WINAPI drawingThread(void *) {
+    CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    HGLRC context = nullptr;
+    DWORD result = drawAll(context);
+    glFinish();
+    wglMakeCurrent(nullptr, nullptr);
+    if (context)
+        wglDeleteContext(context);
+    for (Screen &screen : screens)
+        if (screen.dc)
+            ReleaseDC(screen.window, screen.dc);
+    return result;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -767,12 +799,13 @@ static int run() {
         DispatchMessageW(&message);
     }
     quitting = true;
+    // Let the drawing thread finish its frame, note its frame rate and let go of OpenGL before the windows go.
+    // It looks at "quitting" between frames. If it is busy compiling a scene, leave after three seconds anyway.
+    if (thread)
+        WaitForSingleObject(thread, 3000);
     if (!previewBox)
         for (Screen &screen : screens)
             ShowWindow(screen.window, SW_HIDE);
-    // Give the drawing thread a moment to note its frame rate. If it is busy compiling, leave anyway.
-    if (thread)
-        WaitForSingleObject(thread, 1500);
     return 0;
 }
 
@@ -872,6 +905,13 @@ static void enablePlaylist(HWND dialog) {
     EnableWindow(GetDlgItem(dialog, IDC_PLAY_LABEL), random);
 }
 
+// With vsync on, the screen sets the rate when plugged in, so that number is not used
+static void enablePluggedRate(HWND dialog) {
+    BOOL own = IsDlgButtonChecked(dialog, IDC_VSYNC) != BST_CHECKED;
+    EnableWindow(GetDlgItem(dialog, IDC_FPS_AC), own);
+    EnableWindow(GetDlgItem(dialog, IDC_FPS_AC_SPIN), own);
+}
+
 static void readDialog(HWND dialog, Options &o) {
     int chosen = (int)SendDlgItemMessageW(dialog, IDC_SCENE, CB_GETCURSEL, 0, 0);
     o.scene = chosen >= 0 && chosen < SCENE_COUNT ? SCENES[chosen].name : L"random";
@@ -879,6 +919,7 @@ static void readDialog(HWND dialog, Options &o) {
     o.brightness = getNumber(dialog, IDC_BRIGHT, 30, 100, o.brightness);
     o.petals = IsDlgButtonChecked(dialog, IDC_PETALS) == BST_CHECKED;
     o.glitch = IsDlgButtonChecked(dialog, IDC_GLITCH) == BST_CHECKED;
+    o.vsync = IsDlgButtonChecked(dialog, IDC_VSYNC) == BST_CHECKED;
     o.fpsPlugged = getNumber(dialog, IDC_FPS_AC, 10, FPS_MAX, o.fpsPlugged);
     o.fpsBattery = getNumber(dialog, IDC_FPS_BAT, 5, FPS_MAX, o.fpsBattery);
     HWND list = GetDlgItem(dialog, IDC_PLAYLIST);
@@ -921,7 +962,9 @@ static INT_PTR CALLBACK dialogProc(HWND dialog, UINT message, WPARAM wParam, LPA
         CheckDlgButton(dialog, IDC_PETALS, options.petals ? BST_CHECKED : BST_UNCHECKED);
         CheckDlgButton(dialog, IDC_GLITCH, options.glitch ? BST_CHECKED : BST_UNCHECKED);
         SetDlgItemTextW(dialog, IDC_ABOUT, L"ASCII Aesthetic " APP_VERSION_W L" was created by anthonytheinventor");
+        CheckDlgButton(dialog, IDC_VSYNC, options.vsync ? BST_CHECKED : BST_UNCHECKED);
         enablePlaylist(dialog);
+        enablePluggedRate(dialog);
         return TRUE;
     }
     case WM_COMMAND:
@@ -929,6 +972,9 @@ static INT_PTR CALLBACK dialogProc(HWND dialog, UINT message, WPARAM wParam, LPA
         case IDC_SCENE:
             if (HIWORD(wParam) == CBN_SELCHANGE)
                 enablePlaylist(dialog);
+            return TRUE;
+        case IDC_VSYNC:
+            enablePluggedRate(dialog);
             return TRUE;
         case IDC_SHOW: {
             readDialog(dialog, options);
