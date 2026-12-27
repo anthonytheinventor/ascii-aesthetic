@@ -50,6 +50,8 @@ Add the scene to the `scene` options in `ascii-aesthetic@anthonytheinventor/file
 "My Scene": "my-scene"
 ```
 
+The Windows screensaver takes its list of scenes from the same file and from the `scenes` folder. Run `python tools/make_windows.py` again to put the new scene into it.
+
 "Random Each Time" finds the file by itself. To let people leave the scene out, add a switch next to the others in the playlist:
 
 ```json

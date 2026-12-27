@@ -1,0 +1,90 @@
+// The options window, the icon and the version of the Windows screensaver.
+// generated.h and scenes.rc are written by tools/make_windows.py.
+#include <windows.h>
+#include "resource.h"
+#include "generated.h"
+
+#pragma code_page(65001)
+
+IDI_APP ICON "icon.ico"
+1 24 "ascii-aesthetic.manifest"
+
+// Windows shows this name in its list of screensavers
+STRINGTABLE
+BEGIN
+    IDS_DESCRIPTION "ASCII Aesthetic"
+END
+
+// msctls_updown32: UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS | UDS_NOTHOUSANDS
+#define SPIN 0xB6
+// SysListView32: LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOCOLUMNHEADER
+#define LIST 0x400D
+
+IDD_CONFIG DIALOGEX 0, 0, 236, 306
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "ASCII Aesthetic"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT           "&Scene:", -1, 10, 12, 72, 9
+    COMBOBOX        IDC_SCENE, 84, 10, 142, 220, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+    LTEXT           "Playlist for &Random Each Time:", IDC_PLAY_LABEL, 10, 30, 216, 9
+    CONTROL         "", IDC_PLAYLIST, "SysListView32", LIST | WS_BORDER | WS_TABSTOP, 10, 41, 216, 104
+
+    LTEXT           "&Movement speed:", -1, 10, 155, 72, 9
+    EDITTEXT        IDC_SPEED, 84, 153, 44, 13, ES_NUMBER | ES_AUTOHSCROLL
+    CONTROL         "", IDC_SPEED_SPIN, "msctls_updown32", SPIN, 0, 0, 0, 0
+    LTEXT           "%", -1, 132, 155, 30, 9
+
+    LTEXT           "&Brightness:", -1, 10, 172, 72, 9
+    EDITTEXT        IDC_BRIGHT, 84, 170, 44, 13, ES_NUMBER | ES_AUTOHSCROLL
+    CONTROL         "", IDC_BRIGHT_SPIN, "msctls_updown32", SPIN, 0, 0, 0, 0
+    LTEXT           "%", -1, 132, 172, 30, 9
+
+    AUTOCHECKBOX    "&Drifting cherry blossom, snow, leaves or seeds", IDC_PETALS, 10, 190, 216, 10
+    AUTOCHECKBOX    "&Tape glitch: a band of the picture slips sideways now and then", IDC_GLITCH, 10, 203, 216, 10
+
+    GROUPBOX        "Frame rate", -1, 10, 219, 216, 46
+    LTEXT           "&Plugged in:", -1, 18, 233, 64, 9
+    EDITTEXT        IDC_FPS_AC, 84, 231, 44, 13, ES_NUMBER | ES_AUTOHSCROLL
+    CONTROL         "", IDC_FPS_AC_SPIN, "msctls_updown32", SPIN, 0, 0, 0, 0
+    LTEXT           "fps", -1, 132, 233, 30, 9
+    LTEXT           "On b&attery:", -1, 18, 249, 64, 9
+    EDITTEXT        IDC_FPS_BAT, 84, 247, 44, 13, ES_NUMBER | ES_AUTOHSCROLL
+    CONTROL         "", IDC_FPS_BAT_SPIN, "msctls_updown32", SPIN, 0, 0, 0, 0
+    LTEXT           "fps", -1, 132, 249, 30, 9
+
+    LTEXT           "", IDC_ABOUT, 10, 271, 216, 9, WS_DISABLED
+
+    PUSHBUTTON      "Save and Show &Now", IDC_SHOW, 10, 284, 84, 14
+    DEFPUSHBUTTON   "OK", IDOK, 122, 284, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 176, 284, 50, 14
+END
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     APP_VERSION_COMMAS
+PRODUCTVERSION  APP_VERSION_COMMAS
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "anthonytheinventor"
+            VALUE "FileDescription", "ASCII Aesthetic"
+            VALUE "FileVersion", APP_VERSION
+            VALUE "InternalName", "ascii-aesthetic"
+            VALUE "LegalCopyright", "GPL-2.0"
+            VALUE "OriginalFilename", "ASCII Aesthetic.scr"
+            VALUE "ProductName", "ASCII Aesthetic"
+            VALUE "ProductVersion", APP_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+#include "scenes.rc"

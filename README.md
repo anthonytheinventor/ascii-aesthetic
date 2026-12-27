@@ -4,12 +4,12 @@
 
 # ASCII Aesthetic
 
-**An animated lock screen for the Cinnamon desktop.**
+**An animated lock screen for the Cinnamon desktop, and a screensaver for Windows.**
 
-Lock your computer and visit a city street, a forest road, a 1980s mall, a hidden waterfall, a lake under the northern lights, the back seat on a rainy drive home, a dune at sunset, a giant solar system or an enchanted forest.<br>
+Lock your computer or let it rest, and visit a city street, a forest road, a 1980s mall, a hidden waterfall, a lake under the northern lights, the back seat on a rainy drive home, a dune at sunset, a giant solar system or an enchanted forest.<br>
 Your graphics chip draws every scene live from colored text characters.
 
-[Scenes](#scenes) · [Install](#install) · [Settings](#settings) · [How it works](#how-it-works) · [Add a scene](#add-a-scene)
+[Scenes](#scenes) · [Install](#install) · [Windows](#windows) · [Settings](#settings) · [How it works](#how-it-works) · [Add a scene](#add-a-scene)
 
 </div>
 
@@ -96,6 +96,8 @@ The streets in Tokyo and Detroit take their landmarks from the real cities. The 
 
 ## Install
 
+These steps are for Cinnamon. For Windows, see [Windows](#windows).
+
 You install ASCII Aesthetic by hand. Cinnamon Spices, the store inside System Settings, accepts no extensions that change the lock screen.
 
 You need Cinnamon 6.8 or newer. Run `cinnamon --version` to check yours.
@@ -131,6 +133,49 @@ I tested the extension on one computer: Cinnamon 6.8.7 under Wayland with an Int
 >
 > If the lock screen ever sticks, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd>, log in on the text console, and run `loginctl unlock-sessions`. Then press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F7</kbd> or <kbd>F8</kbd> to return to your desktop.
 
+## Windows
+
+On Windows 10 and 11, ASCII Aesthetic is a screensaver. It is one 64-bit file with every scene inside, and it draws the same scenes with the same shaders as the Cinnamon version.
+
+1. [Download ascii-aesthetic-windows.zip](https://github.com/anthonytheinventor/ascii-aesthetic/releases/latest/download/ascii-aesthetic-windows.zip) and extract it.
+2. Move `ASCII Aesthetic.scr` to a folder where it can stay, such as Documents. Windows runs the file from where it is.
+3. Right-click the file and choose **Install**. On Windows 11, choose **Show more options** first.
+4. The Screen Saver Settings window opens with ASCII Aesthetic selected. Set the wait time and click **OK**.
+
+The file has no publisher signature, so Windows may ask whether you want to run it.
+
+The screensaver starts only while the screen is still on. If your screen turns off first, open **Settings > System > Power & battery** and set a longer time for turning off the screen than the wait time of the screensaver.
+
+Windows shows its own sign-in screen after the screensaver. To lock the computer when the screensaver ends, check **On resume, display logon screen** in the Screen Saver Settings window.
+
+### Options
+
+In the Screen Saver Settings window, click **Settings**. You can also double-click `ASCII Aesthetic.scr`. The options are the same as in the [Settings](#settings) table below, and the frame rate goes up to 240 for fast screens. The screensaver shows on every monitor.
+
+### Update and uninstall
+
+To update, replace the file with the new one. Your options stay.
+
+To uninstall, choose another screensaver in the Screen Saver Settings window and delete the file.
+
+### Build it yourself
+
+You need Python 3 and the 64-bit MinGW-w64 compiler. With [MSYS2](https://www.msys2.org/), install the compiler from the MSYS2 terminal:
+
+```sh
+pacman -S mingw-w64-ucrt-x86_64-gcc
+```
+
+Then run this in the repository:
+
+```sh
+python tools/make_windows.py
+```
+
+It writes `dist/ASCII Aesthetic.scr` and `dist/ascii-aesthetic-windows.zip`. The Windows code is in the `windows` folder. The scenes come from the extension's folder, so both versions always show the same pictures.
+
+If a scene stays black, look in `%TEMP%\ascii-aesthetic.log`. The screensaver writes the reason there, along with the frame rate of each run.
+
 ## Settings
 
 Click the gear button next to the extension in **System Settings > Extensions**, or run:
@@ -160,6 +205,8 @@ Three small programs, called shaders, run on the graphics chip for every frame. 
 | 1 | `scenes/*.glsl` | Draws the place by ray casting | 2x3 points per character |
 | 2 | `cells.glsl` | Picks a character for each spot by shape and brightness, then adds glow and drifting particles | 1 pixel per character |
 | 3 | `glyphs.glsl` | Draws the characters | Full screen |
+
+On Cinnamon, `extension.js` runs the three steps inside the lock screen. On Windows, `windows/ascii-aesthetic.cpp` runs them with OpenGL.
 
 The first two steps work on small pictures, which keeps the load low enough for older graphics chips.
 
