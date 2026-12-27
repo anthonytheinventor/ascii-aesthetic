@@ -45,7 +45,7 @@ vec4 cells(vec2 uv) {
         col = (s0 + s1 + s2 + s3 + s4 + s5) / 6.0;
         float l = clamp(c_lum(col) * 1.12, 0.0, 1.0);
         // without the wash, dim places need denser characters to stay readable
-        l = pow(l, mix(0.80, 0.45, u_plain)) * 15.0 + (c_hash(cell) - 0.5) * 0.9;
+        l = pow(l, mix(0.80, 0.36, u_plain)) * 15.0 + (c_hash(cell) - 0.5) * 0.9;
         g = 64.0 + clamp(floor(l + 0.5), 0.0, 15.0);
         // the glyph carries part of the shading, so lift the ink colour
         col *= 1.0 + 0.55 * (1.0 - l / 15.0);

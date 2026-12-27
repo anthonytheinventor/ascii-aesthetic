@@ -14,7 +14,7 @@ vec4 glyphs(vec2 uv) {
     vec3 pen = min(c.rgb * 1.12, 1.0);
     // with no wash the characters carry all the light: lift the dim ones and keep their hue
     float top = max(pen.r, max(pen.g, pen.b));
-    pen = mix(pen, pen * (pow(top, 0.4) / max(top, 0.001)), u_plain);
+    pen = mix(pen, pen * (pow(top, 0.3) / max(top, 0.001)), u_plain);
     vec3 col = mix((wash * wash * 0.42 + vec3(0.012, 0.004, 0.030)) * (1.0 - u_plain), pen, ink);
     return vec4(col * u_dim, 1.0);
 }

@@ -11,6 +11,7 @@
 //   /c            show the options window (also when started with nothing)
 // For testing there is also:
 //   /test <out.png> [scene] [time] [width] [height]   draw one picture without a window and time 120 frames
+//                                                    ("random" as the scene tries the random choice)
 //
 // One thread owns the windows and answers the mouse and keyboard. A second thread does all the drawing,
 // so a scene that takes seconds to compile never keeps the screensaver from closing.
@@ -36,6 +37,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cwchar>
+#include <random>
 #include <string>
 #include <vector>
 #include "resource.h"
@@ -106,6 +108,21 @@ struct Options {
     std::vector<int> play;                // for each scene: may the random choice use it?
 };
 
+// A whole number from 0 to below count. The C library's rand() starts every thread with the same seed,
+// and the scene is chosen on the drawing thread, so it would give the same scene on every run.
+static int randomBelow(int count) {
+    static std::mt19937 generator = [] {
+        LARGE_INTEGER ticks;
+        QueryPerformanceCounter(&ticks);
+        FILETIME clock;
+        GetSystemTimeAsFileTime(&clock);
+        std::seed_seq seed{ (unsigned)ticks.LowPart, (unsigned)ticks.HighPart, (unsigned)clock.dwLowDateTime,
+                            (unsigned)clock.dwHighDateTime, (unsigned)GetCurrentProcessId() };
+        return std::mt19937(seed);
+    }();
+    return (int)(generator() % (unsigned)count);
+}
+
 static int clampInt(int value, int low, int high) { return value < low ? low : value > high ? high : value; }
 
 static int readNumber(const wchar_t *name, int fallback, int low, int high) {
@@ -171,7 +188,7 @@ static int chooseScene(const Options &o) {
         if (list.empty())
             for (int i = 0; i < SCENE_COUNT; i++)
                 list.push_back(i);
-        return list[rand() % list.size()];
+        return list[randomBelow((int)list.size())];
     }
     int found = findScene(o.scene);
     return found >= 0 ? found : (findScene(DEFAULT_SCENE) >= 0 ? findScene(DEFAULT_SCENE) : 0);
@@ -647,7 +664,7 @@ static DWORD drawAll(HGLRC &context) {
         && EnumDisplaySettingsW(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode) && mode.dmDisplayFrequency > 1)
         refresh = (int)mode.dmDisplayFrequency;
 
-    float time = (float)(rand() % 30000) / 10.0f;   // each run starts somewhere else
+    float time = (float)randomBelow(30000) / 10.0f;   // each run starts somewhere else
     float dim = 0;                                  // fades in
     double last = now(), next = last, checked = 0, modeStart = last;
     int fps = 0, frames = 0;
@@ -849,11 +866,13 @@ static int runPreviewBox(HWND parent) {
 static int runTest(int count, wchar_t **words) {
     if (count < 1)
         return 2;
-    if (count > 1 && findScene(words[1]) < 0) {
+    if (count > 1 && wcscmp(words[1], L"random") == 0)
+        options.scene = L"random";   // the random choice, as the screensaver makes it
+    else if (count > 1 && findScene(words[1]) < 0) {
         logf("test: there is no scene named %ls", words[1]);
         return 2;
     }
-    int index = count > 1 ? findScene(words[1]) : chooseScene(options);
+    int index = count > 1 && findScene(words[1]) >= 0 ? findScene(words[1]) : chooseScene(options);
     float time = count > 2 ? (float)_wtof(words[2]) : 20.0f;
     int width = count > 4 ? clampInt(_wtoi(words[3]), 64, 8192) : 1366;
     int height = count > 4 ? clampInt(_wtoi(words[4]), 64, 8192) : 768;
@@ -1022,9 +1041,6 @@ static HWND handleAfter(const wchar_t *word, int count, wchar_t **words, int at)
 }
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int) {
-    LARGE_INTEGER seed;
-    QueryPerformanceCounter(&seed);
-    srand((unsigned)(seed.QuadPart ^ GetCurrentProcessId()));
     options = loadOptions();
 
     int count = 0;
