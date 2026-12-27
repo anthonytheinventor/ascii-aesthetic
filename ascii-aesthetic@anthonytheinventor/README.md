@@ -10,7 +10,7 @@ Pick one scene, or let the extension choose a random one each time from your own
 
 ## Requirements
 
-Cinnamon 6.8, with Cinnamon's own lock screen.
+Cinnamon 6.8 or newer, with Cinnamon's own lock screen.
 
 ## How to use it
 
@@ -22,7 +22,7 @@ The settings also change the movement speed, the brightness, the drifting partic
 
 ## How it works with the lock screen
 
-The extension adds a picture to the lock screen's wallpaper layer. Cinnamon still handles the password, the clock and the locking. If a scene can't start, you see your normal wallpaper.
+The extension adds a picture to the lock screen's wallpaper layer. Cinnamon still handles the password, the clock and the locking. If the extension can't load a scene's files, you see your normal wallpaper.
 
 ## Credits
 

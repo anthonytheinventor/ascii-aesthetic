@@ -96,23 +96,43 @@ The streets in Tokyo and Detroit take their landmarks from the real cities. The 
 
 ## Install
 
-You need Cinnamon 6.8. The extension runs on Cinnamon 6.8.7 under Wayland with an Intel HD 4000, a graphics chip from 2012. That chip draws a frame in 3 to 7 ms, and 60 frames a second leave room for 16 ms.
+You install ASCII Aesthetic by hand. Cinnamon Spices, the store inside System Settings, accepts no extensions that change the lock screen.
 
-1. Download this repository and open a terminal in its folder.
-2. Copy the extension into place:
+You need Cinnamon 6.8 or newer. Run `cinnamon --version` to check yours.
+
+1. [Download the ZIP file](https://github.com/anthonytheinventor/ascii-aesthetic/archive/refs/heads/main.zip) (about 43 MB) and extract it.
+2. Open the `ascii-aesthetic-main` folder, right-click an empty spot and choose **Open in Terminal**.
+3. Paste these two lines to copy the extension into place:
 
    ```sh
    mkdir -p ~/.local/share/cinnamon/extensions
    cp -r ascii-aesthetic@anthonytheinventor/files/ascii-aesthetic@anthonytheinventor ~/.local/share/cinnamon/extensions/
    ```
 
-3. Open **System Settings > Extensions** and turn on **ASCII Aesthetic**.
-4. Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> to lock the screen and see it.
+4. Open **System Settings > Extensions**, select **ASCII Aesthetic** and click the **+** button at the bottom.
+5. Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> to lock the screen and see it.
 
 The scene takes the place of the wallpaper behind Cinnamon's own clock and password box. Your password works as before.
 
+You can delete the download once the extension runs.
+
+### Update
+
+Hand-installed extensions get no automatic updates. To get the latest version:
+
+1. In **System Settings > Extensions**, select **ASCII Aesthetic** and click the **−** button.
+2. Repeat the install steps with a fresh download.
+
+### Uninstall
+
+In **System Settings > Extensions**, select **ASCII Aesthetic** and click the trash button. Your normal wallpaper returns to the lock screen.
+
+### Before you rely on it
+
+I tested the extension on one computer: Cinnamon 6.8.7 under Wayland with an Intel HD 4000, a graphics chip from 2012. That chip draws a frame in 3 to 7 ms, and 60 frames a second leave room for 16 ms. AMD and NVIDIA chips remain untested. If you try one, please [open an issue](https://github.com/anthonytheinventor/ascii-aesthetic/issues) and tell me how it went.
+
 > [!WARNING]
-> The extension places its picture in the wallpaper layer of Cinnamon's lock screen, so a Cinnamon update may break it. If a scene fails to start, Cinnamon shows your normal wallpaper.
+> The extension places its picture in the wallpaper layer of Cinnamon's lock screen. The Cinnamon developers don't support this, so a Cinnamon update may break it. If the extension can't load a scene's files, Cinnamon shows your normal wallpaper.
 >
 > If the lock screen ever sticks, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd>, log in on the text console, and run `loginctl unlock-sessions`. Then press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F7</kbd> or <kbd>F8</kbd> to return to your desktop.
 
