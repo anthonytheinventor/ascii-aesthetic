@@ -99,6 +99,7 @@ struct Options {
     int brightness = 100;                 // percent
     int petals = 1;
     int glitch = 0;
+    int asciiOnly = 0;                    // no wash of color behind the characters
     int vsync = 1;                        // plugged in: one frame for every refresh of the screen
     int fpsPlugged = 60;                  // used when vsync is off
     int fpsBattery = 24;
@@ -129,6 +130,7 @@ static Options loadOptions() {
     o.brightness = readNumber(L"brightness", 100, 30, 100);
     o.petals = readNumber(L"petals", 1, 0, 1);
     o.glitch = readNumber(L"glitch", 0, 0, 1);
+    o.asciiOnly = readNumber(L"ascii-only", 0, 0, 1);
     o.vsync = readNumber(L"vsync", 1, 0, 1);
     o.fpsPlugged = readNumber(L"fps-plugged", 60, 10, FPS_MAX);
     o.fpsBattery = readNumber(L"fps-battery", 24, 5, FPS_MAX);
@@ -144,6 +146,7 @@ static void saveOptions(const Options &o) {
     writeNumber(L"brightness", o.brightness);
     writeNumber(L"petals", o.petals);
     writeNumber(L"glitch", o.glitch);
+    writeNumber(L"ascii-only", o.asciiOnly);
     writeNumber(L"vsync", o.vsync);
     writeNumber(L"fps-plugged", o.fpsPlugged);
     writeNumber(L"fps-battery", o.fpsBattery);
@@ -346,7 +349,7 @@ static const char FRAGMENT_HEAD[] =
 
 struct Program {
     GLuint id = 0;
-    GLint time = -1, aspect = -1, glitch = -1, cells = -1, petals = -1, dim = -1, flip = -1;
+    GLint time = -1, aspect = -1, glitch = -1, cells = -1, petals = -1, dim = -1, plain = -1, flip = -1;
 };
 
 static GLuint compile(GLenum type, const std::string &source, const char *what) {
@@ -394,6 +397,7 @@ static bool build(Program &program, const std::string &body, const char *call, c
     program.cells = glGetUniformLocation(program.id, "u_cells");
     program.petals = glGetUniformLocation(program.id, "u_petals");
     program.dim = glGetUniformLocation(program.id, "u_dim");
+    program.plain = glGetUniformLocation(program.id, "u_plain");
     program.flip = glGetUniformLocation(program.id, "u_flip");
     return true;
 }
@@ -534,12 +538,14 @@ static void draw(const Scene &s, const Target &t, float time, float dim, const O
     glUniform1f(s.cells.time, time);
     glUniform2f(s.cells.cells, (float)t.cols, (float)t.rows);
     glUniform1f(s.cells.petals, o.petals ? s.drift : 0.0f);
+    glUniform1f(s.cells.plain, o.asciiOnly ? 1.0f : 0.0f);
     glBindTexture(GL_TEXTURE_2D, t.texture[0]);
     quad(s.cells, 1);
 
     glUseProgram(s.glyphs.id);
     glUniform2f(s.glyphs.cells, (float)t.cols, (float)t.rows);
     glUniform1f(s.glyphs.dim, dim);
+    glUniform1f(s.glyphs.plain, o.asciiOnly ? 1.0f : 0.0f);
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, s.glyphSheet);
     glActiveTexture(GL_TEXTURE0);
@@ -919,6 +925,7 @@ static void readDialog(HWND dialog, Options &o) {
     o.brightness = getNumber(dialog, IDC_BRIGHT, 30, 100, o.brightness);
     o.petals = IsDlgButtonChecked(dialog, IDC_PETALS) == BST_CHECKED;
     o.glitch = IsDlgButtonChecked(dialog, IDC_GLITCH) == BST_CHECKED;
+    o.asciiOnly = IsDlgButtonChecked(dialog, IDC_PLAIN) == BST_CHECKED;
     o.vsync = IsDlgButtonChecked(dialog, IDC_VSYNC) == BST_CHECKED;
     o.fpsPlugged = getNumber(dialog, IDC_FPS_AC, 10, FPS_MAX, o.fpsPlugged);
     o.fpsBattery = getNumber(dialog, IDC_FPS_BAT, 5, FPS_MAX, o.fpsBattery);
@@ -961,6 +968,7 @@ static INT_PTR CALLBACK dialogProc(HWND dialog, UINT message, WPARAM wParam, LPA
         setSpin(dialog, IDC_FPS_BAT_SPIN, 5, FPS_MAX, options.fpsBattery, 1);
         CheckDlgButton(dialog, IDC_PETALS, options.petals ? BST_CHECKED : BST_UNCHECKED);
         CheckDlgButton(dialog, IDC_GLITCH, options.glitch ? BST_CHECKED : BST_UNCHECKED);
+        CheckDlgButton(dialog, IDC_PLAIN, options.asciiOnly ? BST_CHECKED : BST_UNCHECKED);
         SetDlgItemTextW(dialog, IDC_ABOUT, L"ASCII Aesthetic " APP_VERSION_W L" was created by anthonytheinventor");
         CheckDlgButton(dialog, IDC_VSYNC, options.vsync ? BST_CHECKED : BST_UNCHECKED);
         enablePlaylist(dialog);

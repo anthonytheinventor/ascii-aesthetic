@@ -301,6 +301,8 @@ class Scene {
         let target = options.brightness / 100 * (this._isAwake() ? DIM_UNLOCK : 1);
         this._dim += (target - this._dim) * Math.min(1, seconds * 7);
         this._fxGlyphs.set('u_dim', [this._dim]);
+        this._fxGlyphs.set('u_plain', [options.asciiOnly ? 1 : 0]);
+        this._fxCells.set('u_plain', [options.asciiOnly ? 1 : 0]);
         this._scene.queue_redraw();
     }
 
@@ -413,7 +415,7 @@ function init(metadata) {
 function enable() {
     settings = new Settings.ExtensionSettings(options, uuid);
     for (let [key, name] of [['scene', 'scene'], ['speed', 'speed'], ['brightness', 'brightness'],
-        ['petals', 'petals'], ['glitch', 'glitch'], ['fps-plugged', 'fpsPlugged'], ['fps-battery', 'fpsBattery']])
+        ['petals', 'petals'], ['glitch', 'glitch'], ['ascii-only', 'asciiOnly'], ['fps-plugged', 'fpsPlugged'], ['fps-battery', 'fpsBattery']])
         settings.bind(key, name);
 
     let cancellable = loading = new Gio.Cancellable();

@@ -20,3 +20,4 @@
 #define IDC_ABOUT         1014
 #define IDC_PLAY_LABEL    1015
 #define IDC_VSYNC         1016
+#define IDC_PLAIN         1017

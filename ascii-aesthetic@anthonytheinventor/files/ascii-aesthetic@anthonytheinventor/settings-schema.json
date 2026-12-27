@@ -136,6 +136,12 @@
         "default": false,
         "tooltip": "A band of the picture slips sideways for a moment every few seconds"
     },
+    "ascii-only": {
+        "type": "switch",
+        "description": "ASCII only",
+        "default": false,
+        "tooltip": "Leaves the screen black behind the characters, with no wash of color"
+    },
     "head-fps": {
         "type": "header",
         "description": "Frame rate"

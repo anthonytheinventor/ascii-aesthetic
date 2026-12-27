@@ -192,6 +192,7 @@ xlet-settings extension ascii-aesthetic@anthonytheinventor
 | Brightness | Dims the picture, down to 30% |
 | Drifting cherry blossom, snow, leaves or seeds | Turns the drifting particles on or off in the scenes that have them |
 | Tape glitch | Makes a band of the picture slip sideways for a moment every few seconds. Off until you turn it on |
+| ASCII only | Leaves the screen black behind the characters, with no wash of color. Off until you turn it on |
 | Frame rate | Sets one rate for wall power and one for battery |
 
 A lower frame rate keeps the computer cooler and saves battery. The button at the bottom locks the screen and shows your choice at once.

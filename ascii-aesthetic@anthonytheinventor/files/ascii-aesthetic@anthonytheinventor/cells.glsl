@@ -4,6 +4,7 @@
 uniform float u_time;
 uniform vec2 u_cells;
 uniform float u_petals;
+uniform float u_plain;   // 1 = ASCII only: no wash behind the characters, see glyphs.glsl. Left unset it is 0.
 
 float c_hash(vec2 p) { vec3 q = fract(vec3(mod(p, 4096.0).xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float c_lum(vec3 c) { return max(dot(c, vec3(0.30, 0.55, 0.15)), 0.72 * max(c.r, max(c.g, c.b))); }
@@ -43,7 +44,8 @@ vec4 cells(vec2 uv) {
     } else {
         col = (s0 + s1 + s2 + s3 + s4 + s5) / 6.0;
         float l = clamp(c_lum(col) * 1.12, 0.0, 1.0);
-        l = pow(l, 0.80) * 15.0 + (c_hash(cell) - 0.5) * 0.9;
+        // without the wash, dim places need denser characters to stay readable
+        l = pow(l, mix(0.80, 0.45, u_plain)) * 15.0 + (c_hash(cell) - 0.5) * 0.9;
         g = 64.0 + clamp(floor(l + 0.5), 0.0, 15.0);
         // the glyph carries part of the shading, so lift the ink colour
         col *= 1.0 + 0.55 * (1.0 - l / 15.0);
